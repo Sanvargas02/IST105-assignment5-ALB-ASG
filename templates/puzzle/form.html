@@ -1,0 +1,55 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>Interactive Treasure Hunt</title>
+  <style>
+    body { font-family: system-ui, Arial, sans-serif; max-width: 900px; margin: 40px auto; }
+    .card { border: 1px solid #ddd; border-radius: 10px; padding: 20px; margin: 16px 0; }
+    .ok { color: #0a7c2f; } .bad { color: #a40000; }
+    label { display:block; margin-top: 10px; }
+    input[type=number], input[type=text] { width: 100%; padding: 10px; }
+    button { padding: 10px 16px; margin-top: 12px; cursor: pointer; }
+    code { background: #f5f5f5; padding: 2px 6px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <h1>Welcome to the Interactive Treasure Hunt!</h1>
+  <p>Enter your details to solve the puzzle and find the treasure.</p>
+
+  <form method="post" class="card">
+    {% csrf_token %}
+    <label>{{ form.number.label_tag }} {{ form.number }}</label>
+    <label>{{ form.text.label_tag }} {{ form.text }}</label>
+    <button type="submit">Solve the Puzzle</button>
+  </form>
+
+  {% if submitted %}
+    <div class="card">
+      <h2>Number Puzzle</h2>
+      <p>The number <strong>{{ number }}</strong> is <strong>{{ number_result.parity }}</strong>.
+        Its <strong>{{ number_result.operation }}</strong> is <strong>{{ number_result.value }}</strong>.
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>Text Puzzle</h2>
+      <p><strong>Binary:</strong> <code>{{ binary_text }}</code></p>
+      <p><strong>Vowel Count:</strong> {{ vowel_count }}</p>
+    </div>
+
+    <div class="card">
+      <h2>Treasure Hunt</h2>
+      <p>The secret number is <strong>{{ secret }}</strong>.</p>
+      <ul>
+        {% for s in steps %}<li>{{ s }}</li>{% endfor %}
+      </ul>
+      {% if win %}
+        <p class="ok"><strong>You found the treasure in {{ attempts }} attempts! (Win ✅)</strong></p>
+      {% else %}
+        <p class="bad"><strong>You found it in {{ attempts }} attempts. (Win requires ≤ 5)</strong></p>
+      {% endif %}
+    </div>
+  {% endif %}
+</body>
+</html>
